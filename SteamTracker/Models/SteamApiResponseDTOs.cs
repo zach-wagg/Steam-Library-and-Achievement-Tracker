@@ -56,6 +56,22 @@ public class SteamPlayerStatsContainer
     public bool? Success { get; set; }
 }
 
+// Example JSON
+// {
+//   "response": {
+//        "game_count": 42,
+//        "games": [
+//           {
+//              "appid": 440,
+//              "name": "Team Fortress 2",
+//              "playtime_forever": 1250,
+//              "playtime_2weeks": 15,
+//              "has_community_visible_stats": true
+//           }
+//         ]
+//    }
+// }
+
 public class SteamAchievementsDto
 {
     [JsonPropertyName("apiname")]
@@ -67,3 +83,18 @@ public class SteamAchievementsDto
     [JsonPropertyName("unlocktime")]
     public long? UnlockTime { get; set; }
 }
+
+// Example JSON
+// {
+//   "playerstats": {
+//      "gameName": "Team Fortress 2",
+//      "achievements": [
+//          {
+//              "apiname": "TF_PLAY_GAME_EVERY_CLASS",
+//              "achieved": 1,
+//              "unlocktime": 1609459200
+//          }
+//       ],
+//      "success": true
+//    }
+// }
