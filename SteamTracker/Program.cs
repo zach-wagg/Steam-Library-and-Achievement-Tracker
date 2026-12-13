@@ -1,2 +1,6 @@
-﻿// See https://aka.ms/new-console-template for more information
-Console.WriteLine("Hello, World!");
+﻿using Database.Services;
+
+DatabaseService dbService = new DatabaseService();
+
+await dbService.InitializeDatabaseAsync();
+Console.WriteLine("Database schema initialized successfully!");
