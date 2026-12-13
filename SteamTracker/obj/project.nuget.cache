@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "dgSpecHash": "AogK1GtoEwQ=",
+  "success": true,
+  "projectFilePath": "/mnt/b/GitHub/Steam-Library-and-Achievement-Tracker/SteamTracker/SteamTracker.csproj",
+  "expectedPackageFiles": [
+    "/home/zachwagg/.nuget/packages/dapper/2.1.100/dapper.2.1.100.nupkg.sha512",
+    "/home/zachwagg/.nuget/packages/microsoft.data.sqlite/11.0.1/microsoft.data.sqlite.11.0.1.nupkg.sha512",
+    "/home/zachwagg/.nuget/packages/microsoft.data.sqlite.core/11.0.1/microsoft.data.sqlite.core.11.0.1.nupkg.sha512",
+    "/home/zachwagg/.nuget/packages/sqlite/3.53.4/sqlite.3.53.4.nupkg.sha512",
+    "/home/zachwagg/.nuget/packages/sqlitepclraw.bundle_e_sqlite3/3.0.5/sqlitepclraw.bundle_e_sqlite3.3.0.5.nupkg.sha512",
+    "/home/zachwagg/.nuget/packages/sqlitepclraw.config.e_sqlite3/3.0.5/sqlitepclraw.config.e_sqlite3.3.0.5.nupkg.sha512",
+    "/home/zachwagg/.nuget/packages/sqlitepclraw.core/3.0.5/sqlitepclraw.core.3.0.5.nupkg.sha512",
+    "/home/zachwagg/.nuget/packages/sqlitepclraw.provider.e_sqlite3/3.0.5/sqlitepclraw.provider.e_sqlite3.3.0.5.nupkg.sha512"
+  ],
+  "logs": []
+}
