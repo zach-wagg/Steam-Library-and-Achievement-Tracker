@@ -84,3 +84,29 @@ await dbService.InsertIngestionRunAsync(
     achievementsSyncedCount,
     "SUCCESS"
 );
+
+Console.WriteLine("\n==========================================");
+Console.WriteLine(" STEAM LIBRARY ANALYTICS DASHBOARD");
+Console.WriteLine("==========================================\n");
+
+var backlog = await dbService.GetBacklogStatsAsync();
+Console.WriteLine($"Total Games Owned: {backlog.TotalGames}");
+Console.WriteLine(
+    $"Backlog (Unplayed): {backlog.UnplayedGames} games ({backlog.BacklogPercentage}%)\n"
+);
+
+var achievements = await dbService.GetAchievementCompletionAsync();
+Console.WriteLine(
+    $"Total Achievements Unlocked: {achievements.UnlockedAchievements} / {achievements.TotalAchievements} ({achievements.CompletionPercentage}%)\n"
+);
+
+var topGames = await dbService.GetTopPlayedGamesAsync(10);
+Console.WriteLine("Top 10 Most Played Games: ");
+int rank = 1;
+foreach (var game in topGames)
+{
+    Console.WriteLine(
+        $"{rank++}. {game.Title} - {game.PlaytimeHours} hrs ({game.PlaytimeMinutes} mins)"
+    );
+}
+Console.WriteLine("\n==========================================\n");

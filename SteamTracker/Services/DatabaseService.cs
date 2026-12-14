@@ -118,4 +118,46 @@ public class DatabaseService
             }
         );
     }
+
+    public async Task<BacklogStatsDto> GetBacklogStatsAsync()
+    {
+        using var connection = await GetOpenConnectionAsync();
+        string sql = """
+              SELECT
+                COUNT(*) as TotalGames,
+                SUM(CASE WHEN playtime_forever = 0 THEN 1 ELSE 0 END) as UnplayedGames,
+                ROUND(SUM(CASE WHEN playtime_forever = 0 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS BacklogPercentage
+              FROM games;
+            """;
+        return await connection.QuerySingleAsync<BacklogStatsDto>(sql);
+    }
+
+    public async Task<IEnumerable<TopPlayedGameDto>> GetTopPlayedGamesAsync(int limit = 10)
+    {
+        using var connection = await GetOpenConnectionAsync();
+        string sql = """
+              SELECT
+                app_id AS AppId,
+                title AS Title,
+                playtime_forever AS PlaytimeMinutes,
+                ROUND(playtime_forever / 60.0, 1) AS PlaytimeHours
+              FROM games
+              ORDER BY playtime_forever DESC
+              LIMIT @Limit;
+            """;
+        return await connection.QueryAsync<TopPlayedGameDto>(sql, new { Limit = limit });
+    }
+
+    public async Task<AchievementCompletionDto> GetAchievementCompletionAsync()
+    {
+        using var connection = await GetOpenConnectionAsync();
+        string sql = """
+              SELECT
+                COUNT(*) AS TotalAchievements,
+                SUM(CASE WHEN achieved = 1 THEN 1 ELSE 0 END) AS UnlockedAchievements,
+                ROUND(SUM(CASE WHEN achieved = 1 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS CompletionPercentage
+              FROM player_achievements;
+            """;
+        return await connection.QuerySingleAsync<AchievementCompletionDto>(sql);
+    }
 }
