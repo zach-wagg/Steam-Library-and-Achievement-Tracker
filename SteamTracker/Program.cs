@@ -23,13 +23,17 @@ using var httpClient = new HttpClient();
 
 var steamService = new SteamApiService(httpClient, config);
 
+DateTime startedAt = DateTime.UtcNow;
+
 var ownedGamesResponse = await steamService.GetOwnedGamesAsync();
 
 if (ownedGamesResponse?.Response != null)
 {
-    Console.WriteLine(ownedGamesResponse.Response.GameCount);
+    Console.WriteLine($"GameCount: {ownedGamesResponse.Response.GameCount}");
     if (ownedGamesResponse?.Response?.Games != null)
     {
+        await dbService.UpsertGamesAsync(ownedGamesResponse.Response.Games);
+        Console.WriteLine("\nSuccessfully upserted games into SQLite!\n");
         foreach (var game in ownedGamesResponse.Response.Games)
         {
             Console.WriteLine($"Name: {game.Name}, PlaytimeForever: {game.PlaytimeForever}");
@@ -37,12 +41,20 @@ if (ownedGamesResponse?.Response != null)
     }
 }
 
-var achievementsResponse = await steamService.GetPlayerAchievementsAsync(2379780);
+int appId = 2379780; // Temp Test Id
+
+int achievementsSyncedCount = 0; // Ingestion Running count
+
+var achievementsResponse = await steamService.GetPlayerAchievementsAsync(appId);
 
 if (achievementsResponse?.PlayerStats?.Achievements != null)
 {
+    await dbService.UpsertAchievementsAsync(appId, achievementsResponse.PlayerStats.Achievements);
+    Console.WriteLine("\nSuccessfully upserted achievements into SQLite!\n");
+
     var stats = achievementsResponse.PlayerStats;
 
+    achievementsSyncedCount += achievementsResponse.PlayerStats.Achievements.Count; // Increment Running Count for Ingestion Run
     Console.WriteLine($"\nGame Name: {stats.GameName}");
     Console.WriteLine($"\nTotal Achievements: {stats.Achievements.Count}");
     Console.WriteLine("--- Sample Achievements ---");
@@ -58,3 +70,13 @@ else
 {
     Console.WriteLine("No achievements found or stats are private for this game.");
 }
+
+DateTime completedAt = DateTime.UtcNow;
+
+await dbService.InsertIngestionRunAsync(
+    startedAt,
+    completedAt,
+    ownedGamesResponse.Response.GameCount,
+    achievementsSyncedCount,
+    "SUCCESS"
+);
