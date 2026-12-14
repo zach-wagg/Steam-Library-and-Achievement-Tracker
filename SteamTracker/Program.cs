@@ -25,6 +25,8 @@ var steamService = new SteamApiService(httpClient, config);
 
 DateTime startedAt = DateTime.UtcNow;
 
+int achievementsSyncedCount = 0; // Ingestion Running count
+
 var ownedGamesResponse = await steamService.GetOwnedGamesAsync();
 
 if (ownedGamesResponse?.Response != null)
@@ -38,37 +40,39 @@ if (ownedGamesResponse?.Response != null)
         {
             Console.WriteLine($"Name: {game.Name}, PlaytimeForever: {game.PlaytimeForever}");
         }
+        foreach (
+            var game in ownedGamesResponse.Response.Games.Where(g =>
+                g.HasCommunityVisibleStats == true
+            )
+        )
+        {
+            var achievementsResponse = await steamService.GetPlayerAchievementsAsync(game.AppId);
+
+            if (achievementsResponse?.PlayerStats?.Achievements != null)
+            {
+                await dbService.UpsertAchievementsAsync(
+                    game.AppId,
+                    achievementsResponse.PlayerStats.Achievements
+                );
+                Console.WriteLine("\nSuccessfully upserted achievements into SQLite!\n");
+
+                var stats = achievementsResponse.PlayerStats;
+
+                achievementsSyncedCount += achievementsResponse.PlayerStats.Achievements.Count; // Increment Running Count for Ingestion Run
+                Console.WriteLine($"\nGame Name: {stats.GameName}");
+                Console.WriteLine($"\nTotal Achievements: {stats.Achievements.Count}");
+                Console.WriteLine("--- Achievements ---");
+                Console.WriteLine(
+                    $"Saved {stats.Achievements.Count} achievements for {stats.GameName}"
+                );
+            }
+            else
+            {
+                Console.WriteLine("No achievements found or stats are private for this game.");
+            }
+            await Task.Delay(100); // Rate-Limiter to prevent trigger from Steam's HTTP 429 rate limit
+        }
     }
-}
-
-int appId = 2379780; // Temp Test Id
-
-int achievementsSyncedCount = 0; // Ingestion Running count
-
-var achievementsResponse = await steamService.GetPlayerAchievementsAsync(appId);
-
-if (achievementsResponse?.PlayerStats?.Achievements != null)
-{
-    await dbService.UpsertAchievementsAsync(appId, achievementsResponse.PlayerStats.Achievements);
-    Console.WriteLine("\nSuccessfully upserted achievements into SQLite!\n");
-
-    var stats = achievementsResponse.PlayerStats;
-
-    achievementsSyncedCount += achievementsResponse.PlayerStats.Achievements.Count; // Increment Running Count for Ingestion Run
-    Console.WriteLine($"\nGame Name: {stats.GameName}");
-    Console.WriteLine($"\nTotal Achievements: {stats.Achievements.Count}");
-    Console.WriteLine("--- Sample Achievements ---");
-
-    foreach (var achievement in stats.Achievements.Take(5))
-    {
-        Console.WriteLine(
-            $"- ApiName: {achievement.ApiName} | Achieved: {achievement.Achieved} | UnlockTime: {achievement.UnlockTime}"
-        );
-    }
-}
-else
-{
-    Console.WriteLine("No achievements found or stats are private for this game.");
 }
 
 DateTime completedAt = DateTime.UtcNow;
@@ -76,7 +80,7 @@ DateTime completedAt = DateTime.UtcNow;
 await dbService.InsertIngestionRunAsync(
     startedAt,
     completedAt,
-    ownedGamesResponse.Response.GameCount,
+    ownedGamesResponse?.Response?.GameCount ?? 0,
     achievementsSyncedCount,
     "SUCCESS"
 );
